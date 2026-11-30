@@ -1,0 +1,14 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.48, dpi=200];
+  node [shape=box, style="rounded,filled", fillcolor="#EFF5F6", color="#62818C", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+  edge [color="#627580", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  producer [label="Business event producer"]; topic [label="SNS topic"];
+  billing [label="Billing SQS"]; notify [label="Notification SQS"]; analytics [label="Analytics SQS"];
+  bw [label="Billing worker"]; nw [label="Notification worker"]; aw [label="Analytics worker"];
+  dlq [label="Notification DLQ", fillcolor="#FFF1E6"];
+  producer -> topic; topic -> billing; topic -> notify; topic -> analytics;
+  {rank=same; billing; notify; analytics;} {rank=same; bw; nw; aw;}
+  billing -> bw; notify -> nw; analytics -> aw;
+  notify -> dlq [label="redrive threshold", style=dashed];
+}

@@ -1,0 +1,16 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.48, dpi=200];
+  node [shape=box, style="rounded,filled", fillcolor="#EFF5F6", color="#62818C", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+  edge [color="#627580", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  api [label="Order service"];
+  outbox [label="Order row + outbox event
+One database transaction"];
+  relay [label="Relay"]; queue [label="SQS"];
+  worker [label="Consumer transaction
+Deduplication + state change"];
+  api -> outbox [label="commit together"];
+  outbox -> relay [label="read"];
+  relay -> outbox [label="mark sent", style=dashed];
+  relay -> queue [label="publish"]; queue -> worker [label="may redeliver"];
+}

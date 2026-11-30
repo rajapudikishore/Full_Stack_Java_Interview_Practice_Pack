@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { debounce } from "./debounce.mjs";
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const calls = [];
+const receiver = { label: "bound" };
+const d = debounce(function(value) { calls.push([this.label, value]); }, 10);
+d.call(receiver, 1); d.call(receiver, 2);
+await pause(40);
+assert.deepEqual(calls, [["bound", 2]]);
+d.call(receiver, 3); d.cancel();
+await pause(40);
+assert.equal(calls.length, 1);
+d.call(receiver, 4);
+await pause(40);
+assert.deepEqual(calls[1], ["bound", 4]);
+assert.throws(() => debounce(null, 1), TypeError);
+assert.throws(() => debounce(() => {}, -1), TypeError);
+console.log("PASS: debounce trailing call, receiver, cancel, reuse, invalid inputs");

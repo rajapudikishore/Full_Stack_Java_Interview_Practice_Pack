@@ -1,0 +1,19 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.48, dpi=200];
+  node [shape=box, style="rounded,filled", fillcolor="#EFF5F6", color="#62818C", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+  edge [color="#627580", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  controller [label="Controller / caller"]; proxy [label="Spring proxy"];
+  target [label="Service target
+Public business method"];
+  manager [label="Transaction manager
+Begin / commit / rollback"];
+  inner [label="Same instance method
+Annotated internal call"];
+  db [label="Database work"];
+  controller -> proxy; proxy -> manager [label="transaction advice"];
+  proxy -> target [label="invoke target"];
+  target -> inner [label="direct self-call
+no new proxy advice", color="#A3622E"];
+  target -> db; inner -> db;
+}

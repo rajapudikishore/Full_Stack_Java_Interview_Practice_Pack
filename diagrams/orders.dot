@@ -1,0 +1,23 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.48, dpi=200];
+  node [shape=box, style="rounded,filled", fillcolor="#EFF5F6", color="#62818C", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+  edge [color="#627580", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  accepted [label="PENDING
+Order + outbox committed"];
+  reserve [label="Reserve inventory"];
+  pay [label="Authorize payment
+Stable provider key"];
+  confirm [label="CONFIRMED"];
+  failed [label="FAILED", fillcolor="#FFF1E6"];
+  release [label="Release reservation", fillcolor="#FFF1E6"];
+  reconcile [label="RECONCILE
+Query provider outcome", fillcolor="#FFF1E6"];
+  accepted -> reserve; reserve -> pay [label="reserved"];
+  reserve -> failed [label="unavailable"];
+  pay -> confirm [label="authorized + confirmed"];
+  pay -> release [label="definite rejection"]; release -> failed;
+  pay -> reconcile [label="timeout / unknown"];
+  reconcile -> confirm [label="verified success", style=dashed];
+  reconcile -> release [label="verified failure", style=dashed];
+}

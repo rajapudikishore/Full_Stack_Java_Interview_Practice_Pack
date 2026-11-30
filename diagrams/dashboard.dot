@@ -1,0 +1,23 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.48, dpi=200];
+  node [shape=box, style="rounded,filled", fillcolor="#EFF5F6", color="#62818C", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+  edge [color="#627580", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  ui [label="React dashboard
+Loading / ready / partial / error"];
+  bff [label="Aggregation API
+Total request deadline"];
+  accounts [label="Account API
+Required result"];
+  transactions [label="Transactions API
+Bounded page"];
+  alerts [label="Alerts API
+Optional result"];
+  decision [label="Combine within budget
+Preserve freshness + status"];
+  ui -> bff; bff -> accounts [label="sub-deadline"];
+  bff -> transactions [label="sub-deadline"]; bff -> alerts [label="sub-deadline"];
+  {rank=same; accounts; transactions; alerts;}
+  accounts -> decision; transactions -> decision; alerts -> decision;
+  decision -> ui [label="truthful section states", style=dashed];
+}

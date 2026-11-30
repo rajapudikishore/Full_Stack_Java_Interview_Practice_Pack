@@ -1,0 +1,25 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.48, dpi=200];
+  node [shape=box, style="rounded,filled", fillcolor="#EFF5F6", color="#62818C", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+  edge [color="#627580", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  ui [label="React UI"]; api [label="Spring Boot API
+Authorize tenant + create intent"];
+  db [label="Metadata DB
+Status + version + lease"]; s3 [label="Private S3 quarantine
+SSE-KMS"];
+  queue [label="SQS + DLQ"]; worker [label="Scanner / processor
+Lambda or container"];
+  clean [label="Approved output in S3"]; rec [label="Reconciler
+Find expired or stuck work"];
+  ui -> api [label="1  Request upload"];
+  api -> db [label="2  Persist intent"];
+  api -> ui [label="3  Signed upload", style=dashed];
+  ui -> s3 [label="4  Direct upload"];
+  s3 -> queue [label="5  Object event"];
+  queue -> worker [label="6  Process safely"];
+  worker -> clean [label="7  Write result"];
+  worker -> db [label="8  Conditional completion"];
+  rec -> db [style=dashed]; rec -> s3 [style=dashed];
+  {rank=same; db; s3;}
+}

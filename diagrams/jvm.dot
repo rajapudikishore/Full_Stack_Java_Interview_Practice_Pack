@@ -1,0 +1,20 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.48, dpi=200];
+  node [shape=box, style="rounded,filled", fillcolor="#EFF5F6", color="#62818C", fontname="DejaVu Sans", fontsize=11, margin="0.16,0.12"];
+  edge [color="#627580", fontname="DejaVu Sans", fontsize=9, arrowsize=0.7];
+
+  process [label="JVM process memory"];
+  heap [label="Java heap
+Objects and arrays"];
+  native [label="Memory outside Java heap"];
+  meta [label="Metaspace
+Class metadata"];
+  stack [label="Thread stacks
+Frames and local references"];
+  other [label="Code cache + direct buffers
+Other native runtime memory"];
+  process -> heap; process -> native;
+  native -> meta; native -> stack; native -> other;
+  {rank=same; meta; stack; other;}
+  stack -> heap [label="object references", style=dashed, constraint=false];
+}
